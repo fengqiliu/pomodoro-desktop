@@ -63,6 +63,10 @@ const DICT: Dict = {
 
   // timer view
   "timer.focusing": ["正在专注", "Focusing on"],
+  "timer.completeActiveTask": ["标记当前任务完成", "Mark current task done"],
+  "timer.switchActiveTask": ["切换当前专注任务", "Switch focus task"],
+  "timer.pickActiveTask": ["选择专注任务", "Pick a focus task"],
+  "timer.noActiveTask": ["不关联任务", "No active task"],
   "control.reset": ["重置", "Reset"],
   "control.skip": ["跳过", "Skip"],
   "control.start": ["开始", "Start"],
@@ -134,6 +138,14 @@ const DICT: Dict = {
 
   "stats.chart.pomos": ["番茄数", "Pomodoros"],
   "stats.chart.minutes": ["分钟数", "Minutes"],
+  "stats.chart.dayDetail": [
+    "{date} {weekday} · {pomos} 🍅 · {mins} 分钟",
+    "{date} {weekday} · {pomos} 🍅 · {mins} min",
+  ],
+  "stats.chart.dayDetailInt": [
+    "{date} {weekday} · {pomos} 🍅 · {mins} 分钟 · 打断 {n} (💭{internal} · 👤{external})",
+    "{date} {weekday} · {pomos} 🍅 · {mins} min · {n} int. (💭{internal} · 👤{external})",
+  ],
   "stats.footer.empty": [
     "本周还没有专注记录，开始第一个番茄吧 🍅",
     "No focus this week yet — start your first pomodoro 🍅",
@@ -222,6 +234,10 @@ const DICT: Dict = {
   "settings.long": ["长休息（分钟）", "Long break (min)"],
   "settings.longEvery": ["每几个番茄后长休息", "Long break every N pomodoros"],
   "settings.dailyGoal": ["每日目标（番茄数）", "Daily goal (pomodoros)"],
+  "settings.dailyGoal.hint": [
+    "设 1–30 个番茄，0 为关闭每日目标",
+    "1–30 pomodoros, 0 to disable",
+  ],
   "settings.sound": ["完成提示音", "Completion sound"],
   "settings.testSound": ["试听", "Test"],
 
@@ -259,6 +275,7 @@ const DICT: Dict = {
 
   // toasts
   "toast.exported": ["备份已复制到剪贴板", "Backup copied to clipboard"],
+  "toast.taskCompleted": ["已完成「{title}」", "Completed “{title}”"],
   "toast.taskDeleted": ["已删除任务", "Task deleted"],
   "toast.doneCleared": ["已清除 {n} 个已完成任务", "Cleared {n} completed task(s)"],
   "toast.undo": ["撤销", "Undo"],

@@ -1,4 +1,4 @@
-import { useCallback, useState, type Dispatch, type SetStateAction } from "react";
+import { useCallback, useEffect, useState, type Dispatch, type SetStateAction } from "react";
 import {
   addTask as prependTask,
   renameTask as updateTaskTitle,
@@ -12,7 +12,12 @@ import {
   type Task,
   type TaskCategory,
 } from "../../domain/tasks";
+import { preferenceStore } from "../../infrastructure/storage";
 import type { ToastAction } from "./useToast";
+
+const TOAST_TITLE_MAX = 16;
+const clip = (title: string) =>
+  title.length > TOAST_TITLE_MAX ? `${title.slice(0, TOAST_TITLE_MAX)}…` : title;
 
 interface Options {
   tasks: Task[];
@@ -24,7 +29,14 @@ interface Options {
 // Task list operations (domain functions) + the currently focused task.
 // `crypto.randomUUID` is injected as the id generator so the domain stays pure.
 export function useTaskList({ tasks, setTasks, showToast }: Options) {
-  const [activeTaskId, setActiveTaskId] = useState<string | null>(null);
+  const [activeTaskId, setActiveTaskId] = useState<string | null>(() => {
+    const saved = preferenceStore.getActiveTaskId();
+    return saved && tasks.some((t) => t.id === saved) ? saved : null;
+  });
+
+  useEffect(() => {
+    preferenceStore.setActiveTaskId(activeTaskId);
+  }, [activeTaskId]);
 
   // Deletions are immediate; the toast offers to put the tasks back where they
   // were (and re-select the focused task if it was among them).
@@ -65,6 +77,25 @@ export function useTaskList({ tasks, setTasks, showToast }: Options) {
     (id: string) => setTasks((ts) => toggleTaskDone(ts, id)),
     [setTasks]
   );
+
+  const completeActiveTask = useCallback(() => {
+    const current = tasks.find((t) => t.id === activeTaskId && !t.done);
+    if (!current) return;
+    setTasks((ts) => toggleTaskDone(ts, current.id));
+    showToast?.(
+      "toast.taskCompleted",
+      {
+        labelKey: "toast.undo",
+        titleKey: "toast.undoHint",
+        isUndo: true,
+        onAction: () =>
+          setTasks((ts) =>
+            ts.some((t) => t.id === current.id && t.done) ? toggleTaskDone(ts, current.id) : ts
+          ),
+      },
+      { title: clip(current.title) }
+    );
+  }, [tasks, activeTaskId, setTasks, showToast]);
 
   const deleteTask = useCallback(
     (id: string) => {
@@ -125,6 +156,7 @@ export function useTaskList({ tasks, setTasks, showToast }: Options) {
     activeTask,
     addTask,
     toggleTask,
+    completeActiveTask,
     deleteTask,
     clearDoneTasks,
     moveTask,

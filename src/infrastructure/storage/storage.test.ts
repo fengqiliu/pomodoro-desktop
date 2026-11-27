@@ -46,6 +46,14 @@ describe("storage infrastructure", () => {
       preferenceStore.setLanguage("en");
       expect(preferenceStore.getLanguage()).toBe("en");
     });
+
+    it("handles active task id persistence and clearing", () => {
+      expect(preferenceStore.getActiveTaskId()).toBeNull();
+      preferenceStore.setActiveTaskId("task-42");
+      expect(preferenceStore.getActiveTaskId()).toBe("task-42");
+      preferenceStore.setActiveTaskId(null);
+      expect(preferenceStore.getActiveTaskId()).toBeNull();
+    });
   });
 
   describe("stateStore", () => {

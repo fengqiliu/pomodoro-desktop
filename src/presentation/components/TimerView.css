@@ -99,7 +99,7 @@
 
 .active-task {
   margin: 12px auto 0;
-  max-width: 240px;
+  max-width: 280px;
   display: flex;
   flex-direction: column;
   align-items: center;
@@ -112,6 +112,13 @@
   letter-spacing: 0.5px;
 }
 
+.active-task-row {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  max-width: 100%;
+}
+
 .active-task-title {
   font-size: 14px;
   font-weight: 500;
@@ -119,7 +126,88 @@
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
-  max-width: 100%;
+  min-width: 0;
+}
+
+.active-task-done {
+  width: 17px;
+  height: 17px;
+  border-radius: 50%;
+  border: 1.5px solid var(--border-strong);
+  display: inline-grid;
+  place-items: center;
+  color: transparent;
+  flex-shrink: 0;
+  transition:
+    border-color 0.15s,
+    color 0.15s;
+}
+
+.active-task-done:hover {
+  border-color: var(--accent);
+  color: var(--accent);
+}
+
+.active-task-done:focus-visible {
+  border-radius: 50%;
+}
+
+.active-task-switch {
+  position: relative;
+  display: inline-grid;
+  place-items: center;
+  width: 18px;
+  height: 18px;
+  border-radius: 5px;
+  color: var(--text-dim);
+  flex-shrink: 0;
+  transition:
+    background 0.15s,
+    color 0.15s;
+}
+
+.active-task-switch:hover {
+  background: var(--bg-elev);
+  color: var(--text);
+}
+
+.active-task-switch:has(select:focus-visible),
+.active-task-pick:has(select:focus-visible) {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+
+.active-task-caret {
+  font-size: 10px;
+  line-height: 1;
+}
+
+.active-task-select {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  opacity: 0;
+  cursor: pointer;
+}
+
+.active-task-pick {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  padding: 3px 10px;
+  border-radius: 999px;
+  font-size: 11px;
+  color: var(--text-dim);
+  border: 1px dashed var(--border-strong);
+  transition:
+    color 0.15s,
+    border-color 0.15s;
+}
+
+.active-task-pick:hover {
+  color: var(--accent);
+  border-color: var(--accent);
 }
 
 /* ---------- controls ---------- */

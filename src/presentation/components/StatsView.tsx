@@ -3,6 +3,7 @@ import { weekdayLabel, type Lang } from "../i18n";
 import {
   calculateStreak,
   calculateTotalStats,
+  interruptionCounts,
   summarizeWeek,
   type DayRecord,
   type History,
@@ -43,6 +44,7 @@ export const StatsView = memo(function StatsView({
   // 380x580 window. They live behind a collapsed disclosure so the default view
   // stays exactly as it was; the container also scrolls as a safety net.
   const [moreOpen, setMoreOpen] = useState(false);
+  const [inspectedDate, setInspectedDate] = useState<string | null>(null);
 
   const weekPomos = useMemo(() => week.reduce((s, d) => s + d.pomodoros, 0), [week]);
   const weekMinutes = useMemo(() => week.reduce((s, d) => s + d.minutes, 0), [week]);
@@ -60,6 +62,31 @@ export const StatsView = memo(function StatsView({
   const barGap = 12;
   const barW = (chartW - barGap * (week.length + 1)) / week.length;
   const todayRecord = week[week.length - 1];
+  const inspectedDay = useMemo(
+    () => (inspectedDate ? (week.find((d) => d.date === inspectedDate) ?? null) : null),
+    [week, inspectedDate]
+  );
+
+  const dayDetailText = (d: DayRecord) => {
+    const wd = weekdayLabel(lang, d.dayIndex);
+    const ints = interruptionCounts(d);
+    return ints.total > 0
+      ? tr("stats.chart.dayDetailInt", {
+          date: d.date,
+          weekday: wd,
+          pomos: d.pomodoros,
+          mins: d.minutes,
+          n: ints.total,
+          internal: ints.internal,
+          external: ints.external,
+        })
+      : tr("stats.chart.dayDetail", {
+          date: d.date,
+          weekday: wd,
+          pomos: d.pomodoros,
+          mins: d.minutes,
+        });
+  };
 
   const totalHours = (totalStats.totalMinutes / 60).toFixed(1);
 
@@ -128,8 +155,21 @@ export const StatsView = memo(function StatsView({
           const x = barGap + i * (barW + barGap);
           const y = chartH - 22 - h;
           const isToday = i === week.length - 1;
+          const isInspected = inspectedDate === d.date;
+          const detail = dayDetailText(d);
           return (
-            <g key={d.date}>
+            <g
+              key={d.date}
+              className={isInspected ? "chart-col active" : "chart-col"}
+              tabIndex={0}
+              aria-label={detail}
+              onMouseEnter={() => setInspectedDate(d.date)}
+              onMouseLeave={() => setInspectedDate((cur) => (cur === d.date ? null : cur))}
+              onFocus={() => setInspectedDate(d.date)}
+              onBlur={() => setInspectedDate((cur) => (cur === d.date ? null : cur))}
+            >
+              <title>{detail}</title>
+              <rect x={x} y={0} width={barW} height={chartH} fill="transparent" />
               <rect
                 x={x}
                 y={y}
@@ -151,6 +191,9 @@ export const StatsView = memo(function StatsView({
           );
         })}
       </svg>
+      <div className="chart-detail" aria-live="polite">
+        {inspectedDay ? dayDetailText(inspectedDay) : ""}
+      </div>
 
       <div className="stats-more">
         <button

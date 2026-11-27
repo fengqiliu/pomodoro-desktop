@@ -23,9 +23,21 @@ interface Props {
   onImport: () => void;
 }
 
-function Switch({ on, onToggle, label }: { on: boolean; onToggle: () => void; label: string }) {
+function Switch({
+  id,
+  on,
+  onToggle,
+  label,
+}: {
+  id?: string;
+  on: boolean;
+  onToggle: () => void;
+  label: string;
+}) {
   return (
     <button
+      id={id}
+      type="button"
       className={on ? "switch on" : "switch"}
       onClick={onToggle}
       role="switch"
@@ -167,42 +179,39 @@ export function SettingsModal({
               }
             />
           </label>
-          <label className="field">
+          <label className="field" title={tr("settings.dailyGoal.hint")}>
             <span>{tr("settings.dailyGoal")}</span>
             <input
               type="number"
-              min="1"
+              min="0"
               max="30"
               value={settings.dailyGoal ?? 8}
-              onChange={(e) =>
-                onSettingsChange((s) => ({
-                  ...s,
-                  dailyGoal: Math.max(1, Math.min(30, Number(e.target.value) || 1)),
-                }))
-              }
+              onChange={(e) => {
+                const raw = Number(e.target.value);
+                const next = Number.isFinite(raw) ? Math.max(0, Math.min(30, Math.floor(raw))) : 0;
+                onSettingsChange((s) => ({ ...s, dailyGoal: next }));
+              }}
             />
           </label>
-          <label className="field switch-field">
-            <span>{tr("settings.sound")}</span>
+          <div className="field switch-field">
+            <label htmlFor="setting-sound-switch">{tr("settings.sound")}</label>
             <div className="switch-with-action">
               <button
                 type="button"
                 className="btn-test-chime"
-                onClick={(e) => {
-                  e.preventDefault();
-                  playChime("focus");
-                }}
+                onClick={() => playChime("focus")}
                 title={tr("settings.testSound")}
               >
                 {tr("settings.testSound")}
               </button>
               <Switch
+                id="setting-sound-switch"
                 on={settings.sound}
                 onToggle={() => onSettingsChange((s) => ({ ...s, sound: !s.sound }))}
                 label={tr("settings.sound")}
               />
             </div>
-          </label>
+          </div>
           <label className="field switch-field">
             <span>{tr("settings.notifications")}</span>
             <Switch
@@ -259,12 +268,12 @@ export function SettingsModal({
               className="range"
             />
           </label>
-          <label className="field checkbox">
+          <label className="field switch-field">
             <span>{tr("settings.noiseAutoWithFocus")}</span>
-            <input
-              type="checkbox"
-              checked={noise.autoWithFocus ?? false}
-              onChange={(e) => onNoiseChange((n) => ({ ...n, autoWithFocus: e.target.checked }))}
+            <Switch
+              on={noise.autoWithFocus ?? false}
+              onToggle={() => onNoiseChange((n) => ({ ...n, autoWithFocus: !n.autoWithFocus }))}
+              label={tr("settings.noiseAutoWithFocus")}
             />
           </label>
 

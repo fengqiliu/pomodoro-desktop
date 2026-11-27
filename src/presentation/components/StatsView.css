@@ -70,7 +70,37 @@
 .chart-bar {
   transition:
     height 0.4s ease,
-    y 0.4s ease;
+    y 0.4s ease,
+    opacity 0.15s ease;
+}
+
+.chart-col {
+  cursor: pointer;
+  outline: none;
+}
+
+.chart-col.active .chart-bar {
+  opacity: 0.8;
+}
+
+.chart-col.active .chart-axis {
+  fill: var(--text);
+  font-weight: 600;
+}
+
+.chart-col:focus-visible .chart-axis {
+  fill: var(--accent);
+  font-weight: 600;
+}
+
+.chart-detail {
+  min-height: 16px;
+  font-size: 11px;
+  line-height: 16px;
+  text-align: center;
+  color: var(--text-dim);
+  font-variant-numeric: tabular-nums;
+  margin-top: 2px;
 }
 
 .chart-axis {

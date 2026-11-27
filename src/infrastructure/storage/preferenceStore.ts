@@ -1,4 +1,4 @@
-import { LANG_KEY, PIN_KEY, THEME_KEY } from "./keys";
+import { ACTIVE_TASK_KEY, LANG_KEY, PIN_KEY, THEME_KEY } from "./keys";
 import { safeStorage } from "./safeStorage";
 
 export interface PreferenceStore {
@@ -8,6 +8,8 @@ export interface PreferenceStore {
   setPinned(pinned: boolean): void;
   getLanguage(): string | null;
   setLanguage(lang: string): void;
+  getActiveTaskId(): string | null;
+  setActiveTaskId(id: string | null): void;
 }
 
 export const preferenceStore: PreferenceStore = {
@@ -28,5 +30,12 @@ export const preferenceStore: PreferenceStore = {
   },
   setLanguage(lang) {
     safeStorage.setItem(LANG_KEY, lang);
+  },
+  getActiveTaskId() {
+    return safeStorage.getItem(ACTIVE_TASK_KEY);
+  },
+  setActiveTaskId(id) {
+    if (id === null) safeStorage.removeItem(ACTIVE_TASK_KEY);
+    else safeStorage.setItem(ACTIVE_TASK_KEY, id);
   },
 };

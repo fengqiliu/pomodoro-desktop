@@ -10,6 +10,11 @@ import {
 import type { InterruptionCounts, InterruptionKind } from "../../domain/stats";
 import "./TimerView.css";
 
+export interface ActiveTaskOption {
+  id: string;
+  label: string;
+}
+
 interface Props {
   tr: (key: string, params?: Record<string, string | number>) => string;
   phase: Phase;
@@ -17,7 +22,9 @@ interface Props {
   running: boolean;
   progress: number; // 0..1
   accent: string;
+  activeTaskId?: string | null;
   activeTaskTitle: string | null;
+  undoneTasks?: ActiveTaskOption[];
   dailyProgress: DailyProgress;
   dailyGoal?: number;
   cycleFocusCount: number;
@@ -26,6 +33,8 @@ interface Props {
   onReset: () => void;
   onSkip: () => void;
   onSwitchPhase: (p: Phase) => void;
+  onCompleteActiveTask?: () => void;
+  onSelectActiveTask?: (id: string | null) => void;
   interruptionsToday: InterruptionCounts;
   canLogInterruption: boolean;
   onLogInterruption: (kind: InterruptionKind) => void;
@@ -38,7 +47,9 @@ export function TimerView({
   running,
   progress,
   accent,
+  activeTaskId = null,
   activeTaskTitle,
+  undoneTasks = [],
   dailyProgress,
   dailyGoal,
   cycleFocusCount,
@@ -47,6 +58,8 @@ export function TimerView({
   onReset,
   onSkip,
   onSwitchPhase,
+  onCompleteActiveTask,
+  onSelectActiveTask,
   interruptionsToday,
   canLogInterruption,
   onLogInterruption,
@@ -110,11 +123,78 @@ export function TimerView({
         </div>
       </div>
 
-      {activeTaskTitle && (
+      {activeTaskTitle ? (
         <div className="active-task">
           <span className="active-task-label">{tr("timer.focusing")}</span>
-          <span className="active-task-title">{activeTaskTitle}</span>
+          <div className="active-task-row">
+            {onCompleteActiveTask && (
+              <button
+                type="button"
+                className="active-task-done"
+                onClick={onCompleteActiveTask}
+                title={tr("timer.completeActiveTask")}
+                aria-label={tr("timer.completeActiveTask")}
+              >
+                <svg width="10" height="10" viewBox="0 0 24 24" fill="none">
+                  <path
+                    d="M5 12l5 5L20 7"
+                    stroke="currentColor"
+                    strokeWidth="2.6"
+                    strokeLinecap="round"
+                    strokeLinejoin="round"
+                  />
+                </svg>
+              </button>
+            )}
+            <span className="active-task-title" title={activeTaskTitle}>
+              {activeTaskTitle}
+            </span>
+            {onSelectActiveTask && undoneTasks.length > 0 && (
+              <span className="active-task-switch" title={tr("timer.switchActiveTask")}>
+                <span className="active-task-caret" aria-hidden="true">
+                  ▾
+                </span>
+                <select
+                  className="active-task-select"
+                  value={activeTaskId ?? ""}
+                  onChange={(e) => onSelectActiveTask(e.target.value || null)}
+                  aria-label={tr("timer.switchActiveTask")}
+                >
+                  <option value="">{tr("timer.noActiveTask")}</option>
+                  {undoneTasks.map((t) => (
+                    <option key={t.id} value={t.id}>
+                      {t.label}
+                    </option>
+                  ))}
+                </select>
+              </span>
+            )}
+          </div>
         </div>
+      ) : (
+        onSelectActiveTask &&
+        undoneTasks.length > 0 && (
+          <div className="active-task">
+            <span className="active-task-pick">
+              <span>+ {tr("timer.pickActiveTask")}</span>
+              <select
+                className="active-task-select"
+                value=""
+                onChange={(e) => e.target.value && onSelectActiveTask(e.target.value)}
+                aria-label={tr("timer.pickActiveTask")}
+              >
+                <option value="" disabled>
+                  {tr("timer.pickActiveTask")}
+                </option>
+                {undoneTasks.map((t) => (
+                  <option key={t.id} value={t.id}>
+                    {t.label}
+                  </option>
+                ))}
+              </select>
+            </span>
+          </div>
+        )
       )}
 
       <div className="controls">

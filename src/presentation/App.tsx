@@ -70,6 +70,7 @@ export default function App() {
     activeTask,
     addTask,
     toggleTask,
+    completeActiveTask,
     deleteTask,
     clearDoneTasks,
     moveTask,
@@ -151,6 +152,16 @@ export default function App() {
   const progress = 1 - secondsLeft / phaseSeconds;
   const accent = PHASE_COLOR[phase];
   const week = useMemo(() => last7Days(history), [history, dailyProgress.date]);
+  const undoneTasks = useMemo(
+    () =>
+      tasks
+        .filter((t) => !t.done)
+        .map((t) => {
+          const prog = formatTaskProgress(t);
+          return { id: t.id, label: prog ? `${t.title} (${prog} 🍅)` : t.title };
+        }),
+    [tasks]
+  );
   const { exportCsv } = useWeeklyReport({ lang, week, showToast });
 
   // Roving-tabindex arrow navigation for the tablist (WAI-ARIA pattern):
@@ -215,6 +226,7 @@ export default function App() {
             running={running}
             progress={progress}
             accent={accent}
+            activeTaskId={activeTask?.id ?? null}
             activeTaskTitle={
               activeTask
                 ? formatTaskProgress(activeTask)
@@ -222,6 +234,7 @@ export default function App() {
                   : activeTask.title
                 : null
             }
+            undoneTasks={undoneTasks}
             dailyProgress={dailyProgress}
             dailyGoal={settings.dailyGoal}
             cycleFocusCount={cycleFocusCount}
@@ -230,6 +243,8 @@ export default function App() {
             onReset={() => void reset()}
             onSkip={() => void skip()}
             onSwitchPhase={(p) => void switchTo(p)}
+            onCompleteActiveTask={completeActiveTask}
+            onSelectActiveTask={setActiveTaskId}
             interruptionsToday={interruptions.today}
             canLogInterruption={interruptions.canLog}
             onLogInterruption={interruptions.log}
