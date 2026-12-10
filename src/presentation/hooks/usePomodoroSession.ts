@@ -13,12 +13,8 @@ import type { History } from "../../domain/stats";
 import type { Settings } from "../../domain/settings";
 import { PHASE_KEY, type Tr } from "../i18n";
 import { usePomodoroEngine } from "./usePomodoroEngine";
+import { clipTitle } from "../clipTitle";
 import type { ToastAction } from "./useToast";
-
-// Long task titles would overflow the one-line toast.
-const TOAST_TITLE_MAX = 16;
-const clip = (title: string) =>
-  title.length > TOAST_TITLE_MAX ? `${title.slice(0, TOAST_TITLE_MAX)}…` : title;
 
 interface Options {
   settings: Settings;
@@ -127,7 +123,7 @@ export function usePomodoroSession({
                 ts.some((t) => t.id === reached.id && !t.done) ? toggleTaskDone(ts, reached.id) : ts
               ),
           },
-          { title: clip(reached.title), n: reached.pomodoros }
+          { title: clipTitle(reached.title), n: reached.pomodoros }
         );
       } else if (result.goalReachedJustNow && showToastRef.current) {
         showToastRef.current("toast.goalReached", undefined, {

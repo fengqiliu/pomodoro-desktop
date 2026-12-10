@@ -13,11 +13,8 @@ import {
   type TaskCategory,
 } from "../../domain/tasks";
 import { preferenceStore } from "../../infrastructure/storage";
+import { clipTitle } from "../clipTitle";
 import type { ToastAction } from "./useToast";
-
-const TOAST_TITLE_MAX = 16;
-const clip = (title: string) =>
-  title.length > TOAST_TITLE_MAX ? `${title.slice(0, TOAST_TITLE_MAX)}…` : title;
 
 interface Options {
   tasks: Task[];
@@ -93,7 +90,7 @@ export function useTaskList({ tasks, setTasks, showToast }: Options) {
             ts.some((t) => t.id === current.id && t.done) ? toggleTaskDone(ts, current.id) : ts
           ),
       },
-      { title: clip(current.title) }
+      { title: clipTitle(current.title) }
     );
   }, [tasks, activeTaskId, setTasks, showToast]);
 

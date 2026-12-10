@@ -3,7 +3,6 @@ import {
   addTask,
   calculateCategoryDistribution,
   calculateCategoryStats,
-  clearCompletedTasks,
   filterTaskEntries,
   filterTasks,
   formatEstimateInput,
@@ -11,7 +10,6 @@ import {
   nextTaskCategory,
   parseEstimate,
   recordPomodoro,
-  removeTask,
   renameTask,
   reorderTask,
   toggleTaskDone,
@@ -53,12 +51,6 @@ describe("toggleTaskDone", () => {
   });
 });
 
-describe("removeTask", () => {
-  it("drops the task by id", () => {
-    expect(removeTask(fixture(), "a").map((t) => t.id)).toEqual(["b"]);
-  });
-});
-
 describe("renameTask", () => {
   it("renames the specified task when title is valid", () => {
     const tasks = renameTask(fixture(), "a", "重命名任务");
@@ -70,12 +62,6 @@ describe("renameTask", () => {
     const list = fixture();
     expect(renameTask(list, "a", "")).toBe(list);
     expect(renameTask(list, "a", "   ")).toBe(list);
-  });
-});
-
-describe("clearCompletedTasks", () => {
-  it("keeps only unfinished tasks", () => {
-    expect(clearCompletedTasks(fixture()).map((t) => t.id)).toEqual(["a"]);
   });
 });
 

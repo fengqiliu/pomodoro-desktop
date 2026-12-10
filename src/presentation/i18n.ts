@@ -234,10 +234,7 @@ const DICT: Dict = {
   "settings.long": ["长休息（分钟）", "Long break (min)"],
   "settings.longEvery": ["每几个番茄后长休息", "Long break every N pomodoros"],
   "settings.dailyGoal": ["每日目标（番茄数）", "Daily goal (pomodoros)"],
-  "settings.dailyGoal.hint": [
-    "设 1–30 个番茄，0 为关闭每日目标",
-    "1–30 pomodoros, 0 to disable",
-  ],
+  "settings.dailyGoal.hint": ["设 1–30 个番茄，0 为关闭每日目标", "1–30 pomodoros, 0 to disable"],
   "settings.sound": ["完成提示音", "Completion sound"],
   "settings.testSound": ["试听", "Test"],
 
